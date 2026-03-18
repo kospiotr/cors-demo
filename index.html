@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FastAPI CORS Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2em; }
+        #response { margin-top: 1em; color: #333; }
+        button { padding: 0.5em 1em; font-size: 1em; }
+        label, input { margin-right: 0.5em; }
+    </style>
+</head>
+<body>
+    <h1>Test /hello Endpoint</h1>
+    <label for="nameInput">Name:</label>
+    <input type="text" id="nameInput" placeholder="stranger" />
+    <label for="baseUrlInput">Base URL:</label>
+    <input type="text" id="baseUrlInput" value="http://localhost:8000" style="width: 18em;" />
+    <button id="callBtn">Call /hello</button>
+    <div id="response"></div>
+    <script>
+        document.getElementById('callBtn').addEventListener('click', function() {
+            var responseDiv = document.getElementById('response');
+            var name = document.getElementById('nameInput').value || 'stranger';
+            var baseUrl = document.getElementById('baseUrlInput').value || 'http://localhost:8000';
+            responseDiv.textContent = 'Loading...';
+            var xhr = new XMLHttpRequest();
+            var url = baseUrl.replace(/\/$/, '') + '/hello?name=' + encodeURIComponent(name);
+            xhr.open('GET', url, true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === XMLHttpRequest.DONE) {
+                    if (xhr.status === 200) {
+                        try {
+                            var data = JSON.parse(xhr.responseText);
+                            responseDiv.textContent = JSON.stringify(data);
+                        } catch (e) {
+                            responseDiv.textContent = 'Error parsing response';
+                        }
+                    } else {
+                        responseDiv.textContent = 'Request failed: ' + xhr.status;
+                    }
+                }
+            };
+            xhr.send();
+        });
+    </script>
+</body>
+</html>
